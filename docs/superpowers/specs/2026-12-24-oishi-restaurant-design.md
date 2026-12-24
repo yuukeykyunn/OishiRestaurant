@@ -224,7 +224,31 @@ CREATE TABLE restaurant_settings (
 
 ---
 
-## 7. What's Left to the Builder
+## 7. Technical Clarifications & Builder Decisions (Post-Review)
+
+Berdasarkan hasil tinjauan teknis (*technical builder review*), ketetapan implementasi telah diputuskan secara definitif:
+
+1. **Model Kapasitas Reservasi**:
+   - Dihitung berdasarkan **akumulasi total tamu** (`SUM(guest_count)`) untuk slot jam terkait (default: maksimal 30 kursi per slot jam). Slot jam yang telah mencapai kapasitas akan ditandai otomatis sebagai *Penuh (Full)*.
+2. **Kalkulasi Ongkos Kirim & Zona Antar**:
+   - Menggunakan sistem **Zona Layanan Tetap** (*Predefined Zones*) yang mandiri tanpa ketergantungan API pihak ketiga berbayar:
+     - *Zona 1 (Radius < 3 km)*: Rp 10.000
+     - *Zona 2 (Radius 3 - 6 km)*: Rp 18.000
+     - *Zona 3 (Radius 6 - 10 km)*: Rp 25.000
+   - Tarif dan zona dapat disesuaikan melalui tabel `restaurant_settings`.
+3. **Siklus Transaksi Pesanan & Simulasi Pembayaran**:
+   - Pesanan disimpan secara atomik ke tabel `orders` dan `order_items` saat pengguna menyelesaikan simulasi pembayaran (misal: scan simulasi QRIS atau klik 'Konfirmasi Bayar'), menjaga tabel phpMyAdmin tetap bersih dari data pesanan terbengkalai (*abandoned ghost records*).
+4. **Sinkronisasi Pembaruan Real-Time**:
+   - Menggunakan polling berkala ringan (interval 5–8 detik via SWR / fetch interval) pada halaman pemantauan Admin dan pelacak status pesanan (`/pesan-antar/status/[orderNumber]`), menjaga kompatibilitas murni dengan Next.js App Router dan koneksi database MySQL lokal.
+5. **Mekanisme Konfirmasi WhatsApp**:
+   - Menggunakan deep-link standar `https://wa.me/{nomor}?text={pesan_otomatis}` yang telah diformat rapi (Kode Reservasi, Nama, Tanggal, Jam, Jumlah Tamu). Tidak memerlukan biaya gateway pihak ketiga dan langsung membuka aplikasi WhatsApp pengguna.
+6. **Perilaku Jam Operasional & Jeda Pesanan**:
+   - **Reservasi**: Dapat dilakukan kapan saja 24/7 untuk tanggal & jam operasional masa depan.
+   - **Pesan Antar**: Jika admin mengaktifkan tombol *Jeda Pesan Antar* atau di luar jam operasional, sistem menampilkan banner informatif dan mengunci tombol checkout.
+
+---
+
+## 8. What's Left to the Builder
 
 Pekerjaan implementasi detail diserahkan kepada builder teknis:
 1. Pembuatan skrip SQL migrasi dan seeder awal (`scripts/init-db.js`) yang langsung membuat database `oishi_restaurant` dan mengisi data awal yang kaya di MySQL XAMPP.
@@ -232,3 +256,4 @@ Pekerjaan implementasi detail diserahkan kepada builder teknis:
 3. Implementasi dictionary dwi-bahasa (ID & EN) pada file kamus JSON yang modular.
 4. Penyediaan aset gambar hidangan dan interior Jepang yang berlisensi bebas (*high resolution unsplash/pexel culinary*).
 5. Pengujian menyeluruh pada berbagai ukuran viewport (khususnya 360px) serta verifikasi bahwa tabel terisi dengan sempurna di phpMyAdmin.
+
