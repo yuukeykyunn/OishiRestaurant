@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { LanguageProvider } from '@/context/LanguageContext';
+import { CartProvider } from '@/context/CartContext';
 import NorenCurtain from '@/components/ui/NorenCurtain';
-import Navbar from '@/components/layout/Navbar';
+import NavbarWrapper from '@/components/layout/NavbarWrapper';
 import Footer from '@/components/layout/Footer';
 import MobileStickyBar from '@/components/layout/MobileStickyBar';
+import CartDrawer from '@/components/cart/CartDrawer';
 
 export const metadata: Metadata = {
   title: 'Oishi Restaurant (美味しい) — Restoran Jepang Tradisional Halal',
@@ -20,20 +22,25 @@ export default function RootLayout({
     <html lang="id">
       <body className="min-h-screen flex flex-col bg-washi text-sumi antialiased selection:bg-kogane/20 selection:text-sumi">
         <LanguageProvider>
-          {/* Noren entrance curtain on initial entry */}
-          <NorenCurtain />
+          <CartProvider>
+            {/* Noren entrance curtain on initial entry */}
+            <NorenCurtain />
 
-          {/* Navigation Bar */}
-          <Navbar />
+            {/* Navigation Bar with Cart Badge */}
+            <NavbarWrapper />
 
-          {/* Main Page Content */}
-          <main className="flex-1">{children}</main>
+            {/* Main Page Content */}
+            <main className="flex-1">{children}</main>
 
-          {/* Traditional Footer */}
-          <Footer />
+            {/* Slide-over Cart Drawer */}
+            <CartDrawer />
 
-          {/* Sticky Quick Action Bar on Mobile Viewports */}
-          <MobileStickyBar />
+            {/* Traditional Footer */}
+            <Footer />
+
+            {/* Sticky Quick Action Bar on Mobile Viewports */}
+            <MobileStickyBar />
+          </CartProvider>
         </LanguageProvider>
       </body>
     </html>
